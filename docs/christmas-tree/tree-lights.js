@@ -1,4 +1,16 @@
 const idleBulbIntensity = 1.25;
+const haloSize = 0.055;
+const holidayPalette = [0xff3848, 0x35d576, 0xffcb66].map(hex => new THREE.Color(hex));
+
+// The three colour groups take turns peaking across a four-second cycle.
+const flashVertex = `
+  uniform float twinkleTime;
+  attribute float lightGroup;
+  varying float glimmer;
+  void christmasFlash() {
+    float wave = cos(twinkleTime * 1.5708 - lightGroup * 2.0944);
+    glimmer = 0.22 + 0.78 * smoothstep(-0.35, 0.8, wave);
+  }`;
 
 function makeBulbHalos(mesh, clock) {
   const vertices = mesh.geometry.getAttribute("position");
@@ -6,27 +18,32 @@ function makeBulbHalos(mesh, clock) {
   const bounds = mesh.geometry.boundingBox;
   const spacing = (bounds.max.y - bounds.min.y) * 0.025;
   const centers = [];
+  const bulbGroups = [];
   const vertex = new THREE.Vector3();
   for (let i = 0; i < vertices.count; i++) {
     vertex.fromBufferAttribute(vertices, i);
-    if (centers.every(center => center.distanceToSquared(vertex) > spacing * spacing)) {
+    let nearest = centers.findIndex(center => center.distanceToSquared(vertex) <= spacing * spacing);
+    if (nearest === -1) {
+      nearest = centers.length;
       centers.push(vertex.clone());
     }
+    bulbGroups.push(nearest % holidayPalette.length);
   }
 
-  const palette = [0xffce71, 0xff6651, 0x77ccff, 0xffe6a1, 0x71e5b0];
+  mesh.geometry.setAttribute("lightGroup", new THREE.Float32BufferAttribute(bulbGroups, 1));
   const geometry = new THREE.BufferGeometry().setFromPoints(centers);
-  const colors = centers.flatMap((_, i) => new THREE.Color(palette[i % palette.length]).toArray());
+  const groups = centers.map((_, i) => i % holidayPalette.length);
+  geometry.setAttribute("lightGroup", new THREE.Float32BufferAttribute(groups, 1));
+  const colors = groups.flatMap(group => holidayPalette[group].toArray());
   geometry.setAttribute("color", new THREE.Float32BufferAttribute(colors, 3));
   const material = new THREE.PointsMaterial({
-    size: 0.1375, vertexColors: true, transparent: true, depthWrite: false,
+    size: haloSize, vertexColors: true, transparent: true, depthWrite: false,
     blending: THREE.AdditiveBlending, toneMapped: false,
   });
   material.onBeforeCompile = shader => {
     shader.uniforms.twinkleTime = clock;
-    shader.vertexShader = "uniform float twinkleTime; varying float glimmer;\n" +
-      shader.vertexShader.replace("#include <begin_vertex>", `#include <begin_vertex>
-        glimmer = 0.76 + 0.24 * sin(twinkleTime * 1.6 + dot(position, vec3(8.3,11.1,6.7)));`);
+    shader.vertexShader = flashVertex +
+      shader.vertexShader.replace("#include <begin_vertex>", "#include <begin_vertex>\nchristmasFlash();");
     shader.fragmentShader = "varying float glimmer;\n" + shader.fragmentShader.replace(
       "#include <color_fragment>", `#include <color_fragment>
         float radius = length(gl_PointCoord - 0.5) * 2.0;
@@ -42,6 +59,7 @@ function makeBulbHalos(mesh, clock) {
 AFRAME.registerComponent("tree-lights", {
   init() {
     this.clock = { value: 0 };
+    this.reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
     this.tracked = false;
     this.boost = 0;
     this.pulseAge = Infinity;
@@ -68,13 +86,14 @@ AFRAME.registerComponent("tree-lights", {
         this.bulb.emissiveIntensity = idleBulbIntensity;
         this.bulb.onBeforeCompile = (shader) => {
           shader.uniforms.twinkleTime = this.clock;
-          shader.vertexShader = "varying vec3 bulbPosition;\n" + shader.vertexShader.replace(
-            "#include <begin_vertex>", "#include <begin_vertex>\nbulbPosition = position;"
+          shader.uniforms.holidayColors = { value: holidayPalette };
+          shader.vertexShader = flashVertex + "uniform vec3 holidayColors[3]; varying vec3 bulbTint;\n" + shader.vertexShader.replace(
+            "#include <begin_vertex>", "#include <begin_vertex>\nchristmasFlash(); bulbTint = holidayColors[int(lightGroup)];"
           );
-          shader.fragmentShader = "uniform float twinkleTime;\nvarying vec3 bulbPosition;\n" +
+          shader.fragmentShader = "varying float glimmer; varying vec3 bulbTint;\n" +
             shader.fragmentShader.replace("#include <emissivemap_fragment>", `#include <emissivemap_fragment>
-              float phase = dot(bulbPosition, vec3(8.3, 11.1, 6.7));
-              totalEmissiveRadiance *= 0.82 + 0.18 * sin(twinkleTime * 1.6 + phase);`);
+              float power = max(max(emissive.r, emissive.g), emissive.b);
+              totalEmissiveRadiance = bulbTint * glimmer * power;`);
         };
         this.bulb.needsUpdate = true;
       });
@@ -88,12 +107,12 @@ AFRAME.registerComponent("tree-lights", {
   tick(time, delta) {
     if (!this.tracked || !this.bulb) return;
     const seconds = Math.min(delta || 0, 100) / 1000;
-    this.clock.value += seconds;
+    if (!this.reducedMotion.matches) this.clock.value += seconds;
     this.pulseAge += seconds;
     const goal = this.pulseAge < 0.85 ? 1 : 0;
     this.boost += (goal - this.boost) * (1 - Math.exp(-seconds * (goal ? 8 : 2)));
     this.bulb.emissiveIntensity = idleBulbIntensity + 2.3 * this.boost;
-    this.halos.material.size = 0.1375 + 0.0625 * this.boost;
+    this.halos.material.size = haloSize + 0.025 * this.boost;
   },
 
   remove() {
