@@ -4,6 +4,14 @@ const scene = document.querySelector("a-scene");
 const target = document.querySelector("#target");
 const gift = document.querySelector("#gift-reveal");
 const model = target.querySelector("a-gltf-model");
+const startup = document.querySelector("#camera-startup");
+window.parent.dispatchEvent(new Event("camera-startup-mounted"));
+
+function finishStartup() {
+  startup.hidden = true;
+  if (!placed) guide.hidden = false;
+}
+
 let revealTimer;
 let revealed = false;
 let mapped = false;
@@ -78,12 +86,14 @@ window.addEventListener("click", () => {
 
 model.addEventListener("model-loaded", showLoadedTree);
 model.addEventListener("model-error", () => {
+  finishStartup();
   failed = true;
   placementLost();
   promptScan("The tree could not load. Check your connection, then exit and retry.");
 });
 scene.addEventListener("xrtrackingstatus", ({ detail }) => {
   if (failed) return;
+  finishStartup();
   mapped = detail.status === "NORMAL";
   if (!mapped) {
     placementLost();
@@ -98,13 +108,16 @@ scene.addEventListener("qrpose", placeTree);
 scene.addEventListener("recenter", placementLost);
 
 function startupFailed() {
+  finishStartup();
   failed = true;
   placementLost();
   promptScan("World tracking is unavailable. Allow camera and motion access in Safari or Chrome, then exit and retry.");
 }
 
+scene.addEventListener("realityready", finishStartup, { once: true });
 scene.addEventListener("realityerror", startupFailed);
 scene.addEventListener("camerastatuschange", ({ detail }) => {
+  if (detail.status === "hasStream") finishStartup();
   if (detail.status === "failed") startupFailed();
 });
 

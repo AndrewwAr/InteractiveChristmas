@@ -16,8 +16,8 @@
     .exit { position: fixed; z-index: 6; top: max(1rem, env(safe-area-inset-top)); right: 1rem;
       background: #10392de8; color: white; padding: .55rem 1rem; border-radius: 2rem; }
   </style>
-  <link rel="stylesheet" href="gift.css">
-  <script src="scan.js?v=7" defer></script>
+  <link rel="stylesheet" href="gift.css?v=2">
+  <script src="scan.js?v=8" defer></script>
   <script type="module" src="music.js"></script>
   <script src="../angel/vendor/aframe-1.5.0.min.js"></script>
   <script src="vendor/jsQR-1.4.0.js"></script>
@@ -27,11 +27,17 @@
 </head>
 <body>
   <a class="exit" href="./">Exit camera</a>
-  <aside id="guide">
+  <aside id="guide" hidden>
     <div class="frame" aria-hidden="true"></div>
     <p id="status" role="status">Allow camera and motion access. Move your phone slowly with the QR and its surroundings in view.</p>
   </aside>
-  <div id="gift-reveal" role="status" hidden>
+  <div id="camera-startup" class="gift-overlay" role="status">
+    <div class="present" aria-hidden="true">
+      <span class="gift-star">✦</span><span class="gift-box"></span><span class="gift-lid"></span>
+    </div>
+    <span>Opening your camera…</span>
+  </div>
+  <div id="gift-reveal" class="gift-overlay" role="status" hidden>
     <div class="present" aria-hidden="true">
       <span class="gift-star">✦</span><span class="gift-box"></span><span class="gift-lid"></span>
     </div>

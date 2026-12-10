@@ -2,10 +2,12 @@ import { prepareMusic } from "./music.js";
 
 const welcome = document.querySelector("main");
 const form = welcome.querySelector("form");
+const startup = document.querySelector("#camera-startup");
 let camera;
 
 function showCamera() {
   if (camera) return;
+  startup.hidden = false;
   camera = document.createElement("iframe");
   camera.title = "Christmas tree AR camera";
   camera.allow = "camera; accelerometer; gyroscope; magnetometer; xr-spatial-tracking; fullscreen";
@@ -16,6 +18,7 @@ function showCamera() {
   if (options.get("stats") === "1") cameraUrl.searchParams.set("stats", "1");
   camera.src = cameraUrl.href;
   camera.addEventListener("load", () => {
+    startup.hidden = true;
     camera?.contentDocument?.querySelector(".exit")?.addEventListener("click", event => {
       event.preventDefault();
       history.back();
@@ -36,6 +39,7 @@ form.addEventListener("submit", event => {
 function restoreView() {
   if (history.state?.camera) showCamera();
   else if (camera) {
+    startup.hidden = true;
     camera.remove();
     camera = null;
     welcome.hidden = false;
@@ -43,5 +47,6 @@ function restoreView() {
   }
 }
 
+window.addEventListener("camera-startup-mounted", () => { startup.hidden = true; });
 window.addEventListener("popstate", restoreView);
 restoreView();
