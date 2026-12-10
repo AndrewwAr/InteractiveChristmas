@@ -6,6 +6,7 @@ const symbolWidth = printedWidth * 37 / 45;
 AFRAME.registerComponent("qr-placement", {
   init() {
     this.nextScan = 0;
+    this.detailPass = false;
     this.frame = document.createElement("canvas");
     this.context = this.frame.getContext("2d", { willReadFrequently: true });
   },
@@ -13,27 +14,44 @@ AFRAME.registerComponent("qr-placement", {
   tock(time) {
     const scene = this.el;
     if (!scene.is("scanning-qr") || time < this.nextScan) return;
-    this.nextScan = time + 250;
+    this.nextScan = time + 180;
     const source = scene.canvas;
-    const ratio = Math.min(1, 640 / Math.max(source.width, source.height));
-    const width = Math.round(source.width * ratio);
-    const height = Math.round(source.height * ratio);
+    if (!source.width || !source.height) return;
+    // Alternate a full-frame search with a higher-detail, diagonal view of the
+    // guide. This gives the QR finder a second set of scan lines at oblique angles.
+    const detail = this.detailPass;
+    this.detailPass = !detail;
+    const ratio = detail ? Math.min(1.5, 1080 / Math.max(source.width, source.height)) :
+      Math.min(1, 800 / Math.max(source.width, source.height));
+    const crop = detail ? Math.min(source.width, source.height) * 0.92 : 0;
+    const width = Math.round((crop || source.width) * ratio);
+    const height = Math.round((crop || source.height) * ratio);
     if (!width || !height) return;
     if (this.frame.width !== width || this.frame.height !== height) {
       this.frame.width = width;
       this.frame.height = height;
     }
-    this.context.drawImage(source, 0, 0, width, height);
+    this.context.setTransform(1, 0, 0, 1, 0, 0);
+    this.context.fillStyle = "white";
+    this.context.fillRect(0, 0, width, height);
+    this.context.translate(width / 2, height / 2);
+    if (detail) this.context.rotate(Math.PI / 4);
+    this.context.scale(ratio, ratio);
+    this.context.translate(-source.width / 2, -source.height / 2);
+    this.context.drawImage(source, 0, 0);
     const pixels = this.context.getImageData(0, 0, width, height);
     const qr = jsQR(pixels.data, width, height, { inversionAttempts: "dontInvert" });
     if (qr?.data !== "https://andrewwar.github.io/InteractiveChristmas/christmas-tree/") return;
 
     const camera = scene.camera;
+    const toSource = this.context.getTransform().inverse();
     const corners = qr.location;
     const rays = [corners.topLeftCorner, corners.topRightCorner, corners.bottomRightCorner,
-      corners.bottomLeftCorner].map(({ x, y }) =>
-      new THREE.Vector3(2*x/width - 1, 1 - 2*y/height, 0)
-        .applyMatrix4(camera.projectionMatrixInverse));
+      corners.bottomLeftCorner].map(corner => {
+      const { x, y } = toSource.transformPoint(corner);
+      return new THREE.Vector3(2*x/source.width - 1, 1 - 2*y/source.height, 0)
+        .applyMatrix4(camera.projectionMatrixInverse);
+    });
     for (const ray of rays) ray.divideScalar(-ray.z);
 
     // Opposite corners of a square have the same midpoint. Solve the other
