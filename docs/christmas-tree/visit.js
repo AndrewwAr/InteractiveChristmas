@@ -9,7 +9,11 @@ function showCamera() {
   camera = document.createElement("iframe");
   camera.title = "Christmas tree AR camera";
   camera.allow = "camera; accelerometer; gyroscope; magnetometer; xr-spatial-tracking; fullscreen";
-  camera.src = form.action;
+  const options = new URLSearchParams(location.search);
+  const cameraUrl = new URL(form.action);
+  if (options.get("lighting") === "baked") cameraUrl.searchParams.set("lighting", "baked");
+  if (options.get("stats") === "1") cameraUrl.searchParams.set("stats", "1");
+  camera.src = cameraUrl.href;
   camera.addEventListener("load", () => {
     camera?.contentDocument?.querySelector(".exit")?.addEventListener("click", event => {
       event.preventDefault();

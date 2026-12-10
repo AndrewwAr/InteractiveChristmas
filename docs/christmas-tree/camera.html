@@ -48,9 +48,15 @@
       <a-plane id="ground-shadow" width="1.8" height="1.8" rotation="-90 0 0" position="0 0.001 0"
         material="shader: flat; src: url(../assets/christmas-tree/ground-shadow.png); transparent: true; depthWrite: false; fog: false"></a-plane>
       <!-- The GLB is 2.4682 m tall at native scale. -->
-      <a-gltf-model tree-lights src="../assets/christmas-tree/tevy-lod1.glb?v=2" scale=".8103 .8103 .8103"></a-gltf-model>
+      <a-gltf-model tree-lights scale=".8103 .8103 .8103"></a-gltf-model>
     </a-entity>
   </a-scene>
+  <script>
+    const trialOptions = new URLSearchParams(location.search);
+    const treeFile = trialOptions.get("lighting") === "baked" ? "tevy-lod1-baked.glb" : "tevy-lod1.glb?v=2";
+    document.querySelector("a-gltf-model").setAttribute("src", "../assets/christmas-tree/" + treeFile);
+    if (trialOptions.get("stats") === "1") document.querySelector("a-scene").setAttribute("stats", "");
+  </script>
 </body>
 </html>
 
