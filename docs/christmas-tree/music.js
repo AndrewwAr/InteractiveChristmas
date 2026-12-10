@@ -1,5 +1,5 @@
 const ownsMusic = window === window.top;
-const music = ownsMusic ? new Audio("../assets/christmas-tree/music-box.mp3") : null;
+const music = ownsMusic ? new Audio("../assets/christmas-tree/oh-christmas-tree.mp3") : null;
 const control = document.createElement("button");
 let muted = false;
 
@@ -7,7 +7,7 @@ export function startMusic() {
   if (!music || muted) return;
   music.play().catch(() => {
     // Mobile browsers can require a tap before the first audible playback.
-    if (document.querySelector("iframe") || document.querySelector("a-scene")) control.hidden = false;
+    control.hidden = false;
   });
 }
 
