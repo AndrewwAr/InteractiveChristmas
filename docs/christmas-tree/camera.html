@@ -19,11 +19,11 @@
       padding: .2rem .4rem; color: white; background: #10392dbb; font-size: .69rem; }
   </style>
   <link rel="stylesheet" href="gift.css">
-  <script src="scan.js?v=4" defer></script>
+  <script src="scan.js?v=5" defer></script>
   <script type="module" src="music.js"></script>
   <script src="../angel/vendor/aframe-1.5.0.min.js"></script>
   <script src="vendor/jsQR-1.4.0.js"></script>
-  <script src="qr-placement.js"></script>
+  <script src="qr-placement.js?v=2"></script>
   <script src="https://cdn.jsdelivr.net/npm/@8thwall/engine-binary@1.0.0/dist/xr.js" crossorigin="anonymous" data-preload-chunks="slam" async></script>
   <script src="tree-lights.js?v=7"></script>
 </head>
@@ -54,7 +54,9 @@
   <script>
     const trialOptions = new URLSearchParams(location.search);
     const mode = trialOptions.get("lighting");
-    const treeFile = ["baked", "color"].includes(mode) ? `tevy-lod1-${mode}.glb` : "tevy-lod1.glb?v=2";
+    let treeFile = "tevy-lod1-color.glb";
+    if (mode === "live") treeFile = "tevy-lod1.glb?v=2";
+    if (mode === "baked") treeFile = "tevy-lod1-baked.glb";
     document.querySelector("a-gltf-model").setAttribute("src", "../assets/christmas-tree/" + treeFile);
     if (trialOptions.get("stats") === "1") document.querySelector("a-scene").setAttribute("stats", "");
   </script>

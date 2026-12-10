@@ -12,7 +12,7 @@ function showCamera() {
   const options = new URLSearchParams(location.search);
   const cameraUrl = new URL(form.action);
   const lighting = options.get("lighting");
-  if (["baked", "color"].includes(lighting)) cameraUrl.searchParams.set("lighting", lighting);
+  if (["live", "baked", "color"].includes(lighting)) cameraUrl.searchParams.set("lighting", lighting);
   if (options.get("stats") === "1") cameraUrl.searchParams.set("stats", "1");
   camera.src = cameraUrl.href;
   camera.addEventListener("load", () => {
