@@ -62,15 +62,14 @@ function showLoadedTree() {
   if (failed || !placed || revealTimer !== undefined || !model.getObject3D("mesh")) return;
   gift.hidden = true;
   if (!target.object3D.visible) {
-    // The straw topper lies in the model's XY plane. Turn its broad face
-    // toward the viewer once, so the tree remains fixed as visitors walk around.
+    // Choose the opposite side once at placement, then keep the tree fixed.
     const camera = scene.camera;
     const facing = camera.getWorldPosition(new THREE.Vector3()).sub(target.object3D.position);
     if (Math.hypot(facing.x, facing.z) < 0.05) {
       // Looking straight down: use the bottom of the phone screen as the front.
       facing.set(0, -1, 0).applyQuaternion(camera.getWorldQuaternion(new THREE.Quaternion()));
     }
-    model.object3D.rotation.y = Math.atan2(facing.x, facing.z);
+    model.object3D.rotation.y = Math.atan2(facing.x, facing.z) + Math.PI;
   }
   target.object3D.visible = true;
   if (!revealed) {
