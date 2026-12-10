@@ -11,7 +11,8 @@ function showCamera() {
   camera.allow = "camera; accelerometer; gyroscope; magnetometer; xr-spatial-tracking; fullscreen";
   const options = new URLSearchParams(location.search);
   const cameraUrl = new URL(form.action);
-  if (options.get("lighting") === "baked") cameraUrl.searchParams.set("lighting", "baked");
+  const lighting = options.get("lighting");
+  if (["baked", "color"].includes(lighting)) cameraUrl.searchParams.set("lighting", lighting);
   if (options.get("stats") === "1") cameraUrl.searchParams.set("stats", "1");
   camera.src = cameraUrl.href;
   camera.addEventListener("load", () => {

@@ -53,7 +53,8 @@
   </a-scene>
   <script>
     const trialOptions = new URLSearchParams(location.search);
-    const treeFile = trialOptions.get("lighting") === "baked" ? "tevy-lod1-baked.glb" : "tevy-lod1.glb?v=2";
+    const mode = trialOptions.get("lighting");
+    const treeFile = ["baked", "color"].includes(mode) ? `tevy-lod1-${mode}.glb` : "tevy-lod1.glb?v=2";
     document.querySelector("a-gltf-model").setAttribute("src", "../assets/christmas-tree/" + treeFile);
     if (trialOptions.get("stats") === "1") document.querySelector("a-scene").setAttribute("stats", "");
   </script>
