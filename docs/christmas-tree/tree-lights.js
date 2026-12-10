@@ -1,3 +1,4 @@
+const glowStrength = 0.70;
 const idleBulbIntensity = 2.15;
 const haloSize = 0.12;
 const holidayPalette = [0xff3848, 0x35d576, 0xffcb66].map(hex => new THREE.Color(hex));
@@ -38,7 +39,7 @@ function makeBulbHalos(mesh, clock) {
   geometry.setAttribute("color", new THREE.Float32BufferAttribute(colors, 3));
   const material = new THREE.PointsMaterial({
     size: haloSize, vertexColors: true, transparent: true, depthWrite: false,
-    blending: THREE.AdditiveBlending, toneMapped: false,
+    opacity: glowStrength, blending: THREE.AdditiveBlending, toneMapped: false,
   });
   material.onBeforeCompile = shader => {
     shader.uniforms.twinkleTime = clock;
@@ -84,7 +85,7 @@ AFRAME.registerComponent("tree-lights", {
         part.add(this.halos);
         // Leave headroom for the tap pulse on phone displays.
         this.bulb.color.multiplyScalar(0.30);
-        this.bulb.emissiveIntensity = idleBulbIntensity;
+        this.bulb.emissiveIntensity = glowStrength * idleBulbIntensity;
         this.bulb.onBeforeCompile = (shader) => {
           shader.uniforms.twinkleTime = this.clock;
           shader.uniforms.holidayColors = { value: holidayPalette };
@@ -112,7 +113,7 @@ AFRAME.registerComponent("tree-lights", {
     this.pulseAge += seconds;
     const goal = this.pulseAge < 0.85 ? 1 : 0;
     this.boost += (goal - this.boost) * (1 - Math.exp(-seconds * (goal ? 8 : 2)));
-    this.bulb.emissiveIntensity = idleBulbIntensity + 2.3 * this.boost;
+    this.bulb.emissiveIntensity = glowStrength * (idleBulbIntensity + 2.3 * this.boost);
     this.halos.material.size = haloSize + 0.04 * this.boost;
   },
 
