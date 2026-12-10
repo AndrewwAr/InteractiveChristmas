@@ -19,7 +19,7 @@ function makeBulbHalos(mesh, clock) {
   const colors = centers.flatMap((_, i) => new THREE.Color(palette[i % palette.length]).toArray());
   geometry.setAttribute("color", new THREE.Float32BufferAttribute(colors, 3));
   const material = new THREE.PointsMaterial({
-    size: 0.55, vertexColors: true, transparent: true, depthWrite: false,
+    size: 0.1375, vertexColors: true, transparent: true, depthWrite: false,
     blending: THREE.AdditiveBlending, toneMapped: false,
   });
   material.onBeforeCompile = shader => {
@@ -93,7 +93,7 @@ AFRAME.registerComponent("tree-lights", {
     const goal = this.pulseAge < 0.85 ? 1 : 0;
     this.boost += (goal - this.boost) * (1 - Math.exp(-seconds * (goal ? 8 : 2)));
     this.bulb.emissiveIntensity = idleBulbIntensity + 2.3 * this.boost;
-    this.halos.material.size = 0.55 + 0.25 * this.boost;
+    this.halos.material.size = 0.1375 + 0.0625 * this.boost;
   },
 
   remove() {

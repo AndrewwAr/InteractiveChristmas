@@ -1,3 +1,4 @@
+import "../christmas-tree/music.js";
 import { stations } from "./stations.js";
 
 const station = document.body.dataset.station;

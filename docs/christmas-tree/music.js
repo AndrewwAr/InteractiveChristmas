@@ -1,36 +1,31 @@
-const ownsMusic = window === window.top;
-const music = ownsMusic ? new Audio("../assets/christmas-tree/oh-christmas-tree.mp3") : null;
-const control = document.createElement("button");
-let muted = false;
+const music = window === window.top ? document.createElement("audio") : null;
+const positionKey = "nativity-carol-position";
 
 export function startMusic() {
-  if (!music || muted) return;
-  music.play().catch(() => {
-    // Mobile browsers can require a tap before the first audible playback.
-    control.hidden = false;
-  });
+  if (music?.paused && !document.hidden) {
+    // Browsers that require user activation retry on the next ordinary interaction.
+    music.play().catch(() => {});
+  }
 }
 
 if (music) {
   music.loop = true;
   music.volume = 0.6;
-  control.type = "button";
-  control.textContent = "Play music";
-  control.hidden = true;
-  control.style.cssText = "position:fixed;z-index:9;top:max(1rem,env(safe-area-inset-top));left:1rem;padding:.55rem .85rem;border:1px solid #dbc590;border-radius:2rem;background:#143b31;color:#fff7df;font:500 .9rem/1.4 system-ui;cursor:pointer";
-  document.body.append(control);
-  music.addEventListener("playing", () => {
-    control.hidden = false;
-    control.textContent = "Mute music";
-  });
-  music.addEventListener("pause", () => { control.textContent = "Play music"; });
-  control.addEventListener("click", () => {
-    muted = !music.paused;
-    if (muted) music.pause();
-    else startMusic();
-  });
-  window.addEventListener("click", event => {
-    if (event.target !== control && music.paused) startMusic();
+  music.src = new URL("../assets/christmas-tree/oh-christmas-tree.mp3", import.meta.url);
+  music.addEventListener("loadedmetadata", () => {
+    try {
+      const seconds = Number(sessionStorage.getItem(positionKey));
+      if (seconds > 0 && seconds < music.duration) music.currentTime = seconds;
+    } catch { /* Playback also works when storage is unavailable. */ }
   }, { once: true });
+  document.body.append(music);
+  window.addEventListener("pagehide", () => {
+    try { sessionStorage.setItem(positionKey, String(music.currentTime)); } catch {}
+    music.pause();
+  });
+  window.addEventListener("pageshow", startMusic);
+  window.addEventListener("click", startMusic, { capture: true });
+  window.addEventListener("keydown", startMusic);
+  document.addEventListener("visibilitychange", startMusic);
   startMusic();
 }
