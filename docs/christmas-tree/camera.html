@@ -18,7 +18,7 @@
     .credit { position: fixed; z-index: 5; bottom: max(.35rem, env(safe-area-inset-bottom)); left: .4rem;
       padding: .2rem .4rem; color: white; background: #10392dbb; font-size: .69rem; }
   </style>
-  <script src="scan.js" defer></script>
+  <script src="scan.js?v=2" defer></script>
   <script type="module" src="music.js"></script>
   <script src="../angel/vendor/aframe-1.5.0.min.js"></script>
   <script src="vendor/jsQR-1.4.0.js"></script>
@@ -38,7 +38,8 @@
     renderer="alpha: true; antialias: true" vr-mode-ui="enabled: false" device-orientation-permission-ui="enabled: false">
     <a-camera position="0 0 0" look-controls="enabled: false" wasd-controls="enabled: false"></a-camera>
     <a-entity id="target" visible="false">
-      <a-gltf-model tree-lights src="../assets/christmas-tree/tevy-lod1.glb?v=2" scale=".23 .23 .23"></a-gltf-model>
+      <!-- The GLB is 2.4682 m tall at native scale. -->
+      <a-gltf-model tree-lights src="../assets/christmas-tree/tevy-lod1.glb?v=2" scale=".8103 .8103 .8103"></a-gltf-model>
     </a-entity>
   </a-scene>
 </body>

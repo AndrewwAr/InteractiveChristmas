@@ -27,7 +27,6 @@ function placeTree({ detail }) {
   // Keep this transform after acquisition, even if the image moves or disappears.
   const anchor = target.object3D;
   anchor.position.copy(detail.position);
-  anchor.scale.setScalar(detail.scale * detail.scaledWidth);
   anchor.visible = true;
   placed = true;
   scene.removeState("scanning-qr");
