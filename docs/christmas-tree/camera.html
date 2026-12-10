@@ -15,8 +15,6 @@
       padding: .6rem 1rem; background: #10392de8; border-radius: .8rem; }
     .exit { position: fixed; z-index: 6; top: max(1rem, env(safe-area-inset-top)); right: 1rem;
       background: #10392de8; color: white; padding: .55rem 1rem; border-radius: 2rem; }
-    .credit { position: fixed; z-index: 5; bottom: max(.35rem, env(safe-area-inset-bottom)); left: .4rem;
-      padding: .2rem .4rem; color: white; background: #10392dbb; font-size: .69rem; }
   </style>
   <link rel="stylesheet" href="gift.css">
   <script src="scan.js?v=7" defer></script>
@@ -29,7 +27,6 @@
 </head>
 <body>
   <a class="exit" href="./">Exit camera</a>
-  <a class="credit" href="https://github.com/8thwall/engine/blob/main/LICENSE">XR Engine © 2026 Niantic Spatial · Licence and warranty disclaimer</a>
   <aside id="guide">
     <div class="frame" aria-hidden="true"></div>
     <p id="status" role="status">Allow camera and motion access. Move your phone slowly with the QR and its surroundings in view.</p>
@@ -54,7 +51,7 @@
   <script>
     const trialOptions = new URLSearchParams(location.search);
     const mode = trialOptions.get("lighting");
-    let treeFile = "tevy-lod1-color.glb";
+    let treeFile = "tevy-lod1-color.glb?v=2";
     if (mode === "live") treeFile = "tevy-lod1.glb?v=2";
     if (mode === "baked") treeFile = "tevy-lod1-baked.glb";
     document.querySelector("a-gltf-model").setAttribute("src", "../assets/christmas-tree/" + treeFile);
