@@ -2,6 +2,10 @@ const guide = document.querySelector("#guide");
 const statusLine = document.querySelector("#status");
 const scene = document.querySelector("a-scene");
 const target = document.querySelector("#target");
+const gift = document.querySelector("#gift-reveal");
+const model = target.querySelector("a-gltf-model");
+let revealTimer;
+let revealed = false;
 let mapped = false;
 let placed = false;
 let failed = false;
@@ -12,6 +16,9 @@ function promptScan(message) {
 }
 
 function placementLost() {
+  clearTimeout(revealTimer);
+  revealTimer = undefined;
+  gift.hidden = true;
   placed = false;
   target.object3D.visible = false;
   if (mapped && !failed) scene.addState("scanning-qr");
@@ -27,13 +34,35 @@ function placeTree({ detail }) {
   // Keep this transform after acquisition, even if the image moves or disappears.
   const anchor = target.object3D;
   anchor.position.copy(detail.position);
-  anchor.visible = true;
   placed = true;
   scene.removeState("scanning-qr");
   guide.hidden = true;
+  if (revealed) {
+    showLoadedTree();
+    return;
+  }
+  gift.hidden = false;
+  const delay = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 1150;
+  revealTimer = setTimeout(() => {
+    revealTimer = undefined;
+    showLoadedTree();
+  }, delay);
+}
+
+function showLoadedTree() {
+  if (failed || !placed || revealTimer !== undefined || !model.getObject3D("mesh")) return;
+  gift.hidden = true;
+  revealed = true;
+  target.object3D.visible = true;
   target.emit("targetFound");
 }
 
+model.addEventListener("model-loaded", showLoadedTree);
+model.addEventListener("model-error", () => {
+  failed = true;
+  placementLost();
+  promptScan("The tree could not load. Check your connection, then exit and retry.");
+});
 scene.addEventListener("xrtrackingstatus", ({ detail }) => {
   if (failed) return;
   mapped = detail.status === "NORMAL";
@@ -53,7 +82,7 @@ scene.addEventListener("recenter", placementLost);
 
 function startupFailed() {
   failed = true;
-  scene.removeState("scanning-qr");
+  placementLost();
   promptScan("World tracking is unavailable. Allow camera and motion access in Safari or Chrome, then exit and retry.");
 }
 

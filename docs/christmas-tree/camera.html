@@ -18,7 +18,8 @@
     .credit { position: fixed; z-index: 5; bottom: max(.35rem, env(safe-area-inset-bottom)); left: .4rem;
       padding: .2rem .4rem; color: white; background: #10392dbb; font-size: .69rem; }
   </style>
-  <script src="scan.js?v=2" defer></script>
+  <link rel="stylesheet" href="gift.css">
+  <script src="scan.js?v=3" defer></script>
   <script type="module" src="music.js"></script>
   <script src="../angel/vendor/aframe-1.5.0.min.js"></script>
   <script src="vendor/jsQR-1.4.0.js"></script>
@@ -33,6 +34,12 @@
     <div class="frame" aria-hidden="true"></div>
     <p id="status" role="status">Allow camera and motion access. Move your phone slowly with the QR and its surroundings in view.</p>
   </aside>
+  <div id="gift-reveal" role="status" hidden>
+    <div class="present" aria-hidden="true">
+      <span class="gift-star">✦</span><span class="gift-box"></span><span class="gift-lid"></span>
+    </div>
+    <span>Unwrapping your tree…</span>
+  </div>
   <a-scene qr-placement
     gltf-model="basisTranscoderPath: vendor/; meshoptDecoderPath: vendor/meshopt_decoder.js"
     renderer="alpha: true; antialias: true" vr-mode-ui="enabled: false" device-orientation-permission-ui="enabled: false">
