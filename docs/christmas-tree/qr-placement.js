@@ -5,10 +5,16 @@ const symbolWidth = printedWidth * 37 / 45;
 
 AFRAME.registerComponent("qr-placement", {
   init() {
+    this.resetSamples();
     this.nextScan = 0;
     this.detailPass = false;
     this.frame = document.createElement("canvas");
     this.context = this.frame.getContext("2d", { willReadFrequently: true });
+  },
+
+  resetSamples() {
+    this.samples = [];
+    this.lastSample = -Infinity;
   },
 
   tock(time) {
@@ -64,11 +70,30 @@ AFRAME.registerComponent("qr-placement", {
     b.multiplyScalar(depths.x);
     c.multiplyScalar(depths.y);
     d.multiplyScalar(depths.z);
-    const scale = 2 * symbolWidth / (a.distanceTo(b) + a.distanceTo(d));
+    const horizontal = b.clone().sub(a);
+    const vertical = d.clone().sub(a);
+    const edgeWidth = horizontal.length();
+    const edgeHeight = vertical.length();
+    // Discard poorly resolved corners that reconstruct as a skewed rectangle.
+    if (Math.abs(edgeWidth - edgeHeight) > 0.25 * Math.min(edgeWidth, edgeHeight) ||
+        Math.abs(horizontal.dot(vertical)) > 0.25 * edgeWidth * edgeHeight) return;
+    const scale = 2 * symbolWidth / (edgeWidth + edgeHeight);
     const center = a.clone().add(c).multiplyScalar(scale / 2);
     camera.localToWorld(center);
 
-    // Keep the tree upright in the room, even when the sheet lies flat.
-    scene.emit("qrpose", { name: "tree-qr", position: center, scale: printedWidth, scaledWidth: 1 });
+    if (![center.x, center.y, center.z].every(Number.isFinite)) return;
+
+    // Compare positions in the room so the phone can move during acquisition.
+    if (time - this.lastSample > 750 || this.samples.some(p => p.distanceTo(center) > 0.035)) {
+      this.resetSamples();
+    }
+    this.lastSample = time;
+    this.samples.push(center);
+    if (this.samples.length < 3) return;
+    const position = new THREE.Vector3();
+    for (const sample of this.samples) position.add(sample);
+    position.divideScalar(this.samples.length);
+    this.resetSamples();
+    scene.emit("qrpose", { name: "tree-qr", position });
   },
 });

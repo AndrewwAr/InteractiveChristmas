@@ -20,6 +20,7 @@ function placementLost() {
   revealTimer = undefined;
   gift.hidden = true;
   placed = false;
+  scene.components["qr-placement"]?.resetSamples();
   target.object3D.visible = false;
   if (mapped && !failed) scene.addState("scanning-qr");
   else scene.removeState("scanning-qr");
@@ -93,8 +94,6 @@ scene.addEventListener("xrtrackingstatus", ({ detail }) => {
     promptScan("Fit the Christmas tree QR inside the frame.");
   }
 });
-scene.addEventListener("xrimagefound", placeTree);
-scene.addEventListener("xrimageupdated", placeTree);
 scene.addEventListener("qrpose", placeTree);
 scene.addEventListener("recenter", placementLost);
 
@@ -111,18 +110,7 @@ scene.addEventListener("camerastatuschange", ({ detail }) => {
 
 function startWorldTracking() {
   try {
-    XR8.XrController.configure({
-      disableWorldTracking: false,
-      imageTargetData: [{
-        name: "tree-qr",
-        type: "PLANAR",
-        imagePath: new URL("../assets/christmas-tree/tree-qr-luminance.png", location.href).href,
-        properties: {
-          left: 0, top: 0, width: 480, height: 640,
-          originalWidth: 480, originalHeight: 640, isRotated: false,
-        },
-      }],
-    });
+    XR8.XrController.configure({ disableWorldTracking: false });
     scene.setAttribute("xrweb", "disableWorldTracking: false; scale: absolute");
   } catch {
     startupFailed();
