@@ -25,6 +25,18 @@ main::before {
   background-position: 13px 51px, 63px 22px;
 }
 .ornaments { position: absolute; inset: 0; z-index: -1; }
+main::after {
+  content: "";
+  position: absolute;
+  inset: -192px -12px 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image:
+    radial-gradient(circle at 27px 36px, #fffaf0ba 1.5px, transparent 2.3px),
+    radial-gradient(circle at 147px 89px, #fffbf099 1px, transparent 1.8px),
+    radial-gradient(circle at 76px 153px, #fffaf0aa 1.2px, transparent 2px);
+  background-size: 204px 192px;
+}
 .ornaments i {
   --size: clamp(3.5rem, 12vw, 8rem);
   position: absolute;
@@ -47,6 +59,13 @@ h1 {
   text-shadow: 0 2px 8px #08271f;
 }
 @media (prefers-reduced-motion: no-preference) {
+  main::after { animation: snowfall 12s linear infinite; }
+  /* Fall one tile per cycle so the snow loops without a jump. */
+  @keyframes snowfall {
+    from { transform: translate3d(0, 0, 0); }
+    50% { transform: translate3d(9px, 96px, 0); }
+    to { transform: translate3d(0, 192px, 0); }
+  }
   h1 { animation: candlelight 2.8s ease-in-out 1; }
   @keyframes candlelight {
     50% { color: #fff6da; text-shadow: 0 0 14px #f2c470aa, 0 2px 8px #08271f; }
