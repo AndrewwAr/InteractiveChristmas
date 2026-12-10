@@ -24,7 +24,7 @@
   <script src="vendor/jsQR-1.4.0.js"></script>
   <script src="qr-placement.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@8thwall/engine-binary@1.0.0/dist/xr.js" crossorigin="anonymous" data-preload-chunks="slam" async></script>
-  <script src="tree-lights.js?v=2"></script>
+  <script src="tree-lights.js?v=3"></script>
 </head>
 <body>
   <a class="exit" href="./">Exit camera</a>
@@ -39,7 +39,7 @@
     <a-camera position="0 0 0" look-controls="enabled: false" wasd-controls="enabled: false"></a-camera>
     <a-entity id="target" visible="false">
       <!-- The GLB is 2.4682 m tall at native scale. -->
-      <a-gltf-model tree-lights src="../assets/christmas-tree/tevy-lod1.glb?v=2" scale=".8103 .8103 .8103"></a-gltf-model>
+      <a-gltf-model tree-lights src="../assets/christmas-tree/tevy-lod1.glb?v=2" scale="8.103 8.103 8.103"></a-gltf-model>
     </a-entity>
   </a-scene>
 </body>
