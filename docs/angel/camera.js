@@ -11,7 +11,7 @@ function showStatus(message) {
 }
 
 scene.addEventListener("arReady", () => showStatus("Aim at the whole printed card."));
-target.addEventListener("targetFound", () => showStatus("Tracking the angel."));
+target.addEventListener("targetFound", () => showStatus(document.body.dataset.trackingLabel || "Tracking the angel."));
 target.addEventListener("targetLost", () => showStatus("Card lost. Aim at the printed card again."));
 scene.addEventListener("arError", () => showStatus("Camera or tracking unavailable. Allow camera access in Safari or Chrome, then exit and retry."));
 window.addEventListener("unhandledrejection", () => showStatus("Tracking could not start. Exit the camera and retry in Safari or Chrome."));

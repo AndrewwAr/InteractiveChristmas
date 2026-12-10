@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Christmas tree camera | Sydney Nativity</title>
+  <style>
+    body { margin: 0; overflow: hidden; font: 1rem/1.4 system-ui, sans-serif; }
+    aside { position: fixed; z-index: 5; inset: auto 0 0; background: #12352ef2; color: white;
+      padding: 0.85rem 1rem max(0.85rem, env(safe-area-inset-bottom)); }
+    aside p { margin: 0 0 .5rem; }
+    a { color: white; }
+  </style>
+  <script src="../angel/camera.js" defer></script>
+  <script src="../angel/vendor/aframe-1.5.0.min.js"></script>
+  <script src="../angel/vendor/mindar-image-aframe-1.2.5.js"></script>
+</head>
+<body data-tracking-label="Tracking the Christmas tree.">
+  <aside>
+    <p id="status" role="status">Starting camera. Allow camera access if prompted.</p>
+    <a href="./">Exit camera</a>
+  </aside>
+  <a-scene mindar-image="imageTargetSrc: ../assets/angel/card.mind; uiLoading: no; uiScanning: no; uiError: no"
+    renderer="alpha: true; antialias: true" vr-mode-ui="enabled: false" device-orientation-permission-ui="enabled: false">
+    <a-camera position="0 0 0" look-controls="enabled: false"></a-camera>
+    <a-entity id="target" mindar-image-target="targetIndex: 0">
+      <a-gltf-model src="../assets/christmas-tree/christmas-tree.glb" position="0 -.24 .12" scale=".18 .18 .18"></a-gltf-model>
+    </a-entity>
+  </a-scene>
+</body>
+</html>
+
