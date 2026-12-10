@@ -1,3 +1,5 @@
+const idleBulbIntensity = 1.25;
+
 AFRAME.registerComponent("tree-lights", {
   init() {
     this.clock = { value: 0 };
@@ -22,7 +24,7 @@ AFRAME.registerComponent("tree-lights", {
         this.bulb = part.material;
         // Leave headroom for the tap pulse on phone displays.
         this.bulb.color.multiplyScalar(0.30);
-        this.bulb.emissiveIntensity = 0.55;
+        this.bulb.emissiveIntensity = idleBulbIntensity;
         this.bulb.onBeforeCompile = (shader) => {
           shader.uniforms.twinkleTime = this.clock;
           shader.vertexShader = "varying vec3 bulbPosition;\n" + shader.vertexShader.replace(
@@ -49,7 +51,7 @@ AFRAME.registerComponent("tree-lights", {
     this.pulseAge += seconds;
     const goal = this.pulseAge < 0.85 ? 1 : 0;
     this.boost += (goal - this.boost) * (1 - Math.exp(-seconds * (goal ? 8 : 2)));
-    this.bulb.emissiveIntensity = 0.55 + 2.3 * this.boost;
+    this.bulb.emissiveIntensity = idleBulbIntensity + 2.3 * this.boost;
   },
 
   remove() {
