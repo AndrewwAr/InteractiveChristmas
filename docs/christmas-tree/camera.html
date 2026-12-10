@@ -6,22 +6,28 @@
   <title>Christmas tree camera | Sydney Nativity</title>
   <style>
     body { margin: 0; overflow: hidden; font: 1rem/1.4 system-ui, sans-serif; }
-    aside { position: fixed; z-index: 5; inset: auto 0 0; background: #12352ef2; color: white;
-      padding: 0.85rem 1rem max(0.85rem, env(safe-area-inset-bottom)); }
-    aside p { margin: 0 0 .5rem; }
-    a { color: white; }
+    #guide { position: fixed; inset: 0; z-index: 5; display: grid; place-content: center;
+      justify-items: center; background: #08281d30; pointer-events: none; color: white; }
+    #guide[hidden] { display: none; }
+    .frame { width: min(58vw, 45vh, 22rem); aspect-ratio: 1; border: 2px dashed #fff5cc;
+      border-radius: 1rem; box-shadow: 0 0 0 100vmax #0a1c1a35; }
+    #status { position: relative; margin: 1rem; max-width: 27rem; text-align: center;
+      padding: .6rem 1rem; background: #10392de8; border-radius: .8rem; }
+    .exit { position: fixed; z-index: 6; top: max(1rem, env(safe-area-inset-top)); right: 1rem;
+      background: #10392de8; color: white; padding: .55rem 1rem; border-radius: 2rem; }
   </style>
-  <script src="../angel/camera.js" defer></script>
+  <script src="scan.js" defer></script>
   <script src="../angel/vendor/aframe-1.5.0.min.js"></script>
   <script src="../angel/vendor/mindar-image-aframe-1.2.5.js"></script>
   <script src="tree-lights.js"></script>
 </head>
-<body data-tracking-label="Tap the camera view to brighten the tree lights.">
-  <aside>
-    <p id="status" role="status">Starting camera. Allow camera access if prompted.</p>
-    <a href="./">Exit camera</a>
+<body>
+  <a class="exit" href="./">Exit camera</a>
+  <aside id="guide">
+    <div class="frame" aria-hidden="true"></div>
+    <p id="status" role="status">Allow camera access to scan the Christmas tree QR.</p>
   </aside>
-  <a-scene mindar-image="imageTargetSrc: ../assets/angel/card.mind; uiLoading: no; uiScanning: no; uiError: no"
+  <a-scene mindar-image="imageTargetSrc: ../assets/christmas-tree/station-qr.mind; uiLoading: no; uiScanning: no; uiError: no"
     gltf-model="basisTranscoderPath: vendor/; meshoptDecoderPath: vendor/meshopt_decoder.js"
     renderer="alpha: true; antialias: true" vr-mode-ui="enabled: false" device-orientation-permission-ui="enabled: false">
     <a-camera position="0 0 0" look-controls="enabled: false"></a-camera>
