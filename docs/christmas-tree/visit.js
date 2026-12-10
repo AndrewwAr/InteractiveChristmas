@@ -1,4 +1,4 @@
-import { startMusic } from "./music.js";
+import { prepareMusic } from "./music.js";
 
 const welcome = document.querySelector("main");
 const form = welcome.querySelector("form");
@@ -23,7 +23,7 @@ function showCamera() {
 
 form.addEventListener("submit", event => {
   event.preventDefault();
-  startMusic();
+  prepareMusic();
   history.pushState({ camera: true }, "", "#camera");
   showCamera();
 });

@@ -52,10 +52,17 @@ function placeTree({ detail }) {
 function showLoadedTree() {
   if (failed || !placed || revealTimer !== undefined || !model.getObject3D("mesh")) return;
   gift.hidden = true;
-  revealed = true;
   target.object3D.visible = true;
+  if (!revealed) {
+    revealed = true;
+    window.parent.dispatchEvent(new Event("tree-revealed"));
+  }
   target.emit("targetFound");
 }
+
+window.addEventListener("click", () => {
+  if (revealed) window.parent.dispatchEvent(new Event("tree-audio-gesture"));
+});
 
 model.addEventListener("model-loaded", showLoadedTree);
 model.addEventListener("model-error", () => {
