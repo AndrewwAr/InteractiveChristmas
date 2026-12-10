@@ -1,15 +1,15 @@
-const idleBulbIntensity = 1.25;
-const haloSize = 0.055;
+const idleBulbIntensity = 2.15;
+const haloSize = 0.12;
 const holidayPalette = [0xff3848, 0x35d576, 0xffcb66].map(hex => new THREE.Color(hex));
 
-// The three colour groups take turns peaking across a four-second cycle.
+// Each colour takes its turn over a 2.4-second cycle.
 const flashVertex = `
   uniform float twinkleTime;
   attribute float lightGroup;
   varying float glimmer;
   void christmasFlash() {
-    float wave = cos(twinkleTime * 1.5708 - lightGroup * 2.0944);
-    glimmer = 0.22 + 0.78 * smoothstep(-0.35, 0.8, wave);
+    float wave = cos(twinkleTime * 2.618 - lightGroup * 2.0944);
+    glimmer = 0.24 + 0.76 * smoothstep(-0.2, 0.75, wave);
   }`;
 
 function makeBulbHalos(mesh, clock) {
@@ -43,12 +43,13 @@ function makeBulbHalos(mesh, clock) {
   material.onBeforeCompile = shader => {
     shader.uniforms.twinkleTime = clock;
     shader.vertexShader = flashVertex +
-      shader.vertexShader.replace("#include <begin_vertex>", "#include <begin_vertex>\nchristmasFlash();");
+      shader.vertexShader.replace("#include <begin_vertex>", "#include <begin_vertex>\nchristmasFlash();")
+        .replace("gl_PointSize = size;", "gl_PointSize = size * mix(0.76, 1.18, glimmer);");
     shader.fragmentShader = "varying float glimmer;\n" + shader.fragmentShader.replace(
       "#include <color_fragment>", `#include <color_fragment>
         float radius = length(gl_PointCoord - 0.5) * 2.0;
-        float glow = pow(max(0.0, 1.0 - radius), 2.2);
-        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(1.0), 0.7 * (1.0 - smoothstep(0.08, 0.24, radius)));
+        float glow = 1.0 - smoothstep(0.08, 1.0, radius);
+        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(1.0), 0.85 * (1.0 - smoothstep(0.06, 0.28, radius)));
         diffuseColor.a *= glow * glimmer;`);
   };
   const halos = new THREE.Points(geometry, material);
@@ -112,7 +113,7 @@ AFRAME.registerComponent("tree-lights", {
     const goal = this.pulseAge < 0.85 ? 1 : 0;
     this.boost += (goal - this.boost) * (1 - Math.exp(-seconds * (goal ? 8 : 2)));
     this.bulb.emissiveIntensity = idleBulbIntensity + 2.3 * this.boost;
-    this.halos.material.size = haloSize + 0.025 * this.boost;
+    this.halos.material.size = haloSize + 0.04 * this.boost;
   },
 
   remove() {
