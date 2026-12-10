@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Angel camera | Sydney Nativity</title>
+  <style>
+    body { margin: 0; overflow: hidden; font: 1rem/1.4 system-ui, sans-serif; }
+    aside { position: fixed; z-index: 5; inset: auto 0 0; background: #12352ef2; color: white;
+      padding: 0.85rem 1rem max(0.85rem, env(safe-area-inset-bottom)); }
+    aside p { margin: 0 0 .5rem; }
+    a { color: white; }
+  </style>
+  <script src="camera.js" defer></script>
+  <script src="https://aframe.io/releases/1.5.0/aframe.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image-aframe.prod.js" defer></script>
+</head>
+<body>
+  <aside>
+    <p id="status" role="status">Starting camera. Allow camera access if prompted.</p>
+    <a href="./">Exit camera</a>
+  </aside>
+  <a-scene mindar-image="imageTargetSrc: ../assets/angel/card.mind; uiLoading: no; uiScanning: no; uiError: no"
+    renderer="alpha: true; antialias: true" vr-mode-ui="enabled: false" device-orientation-permission-ui="enabled: false">
+    <a-camera position="0 0 0" look-controls="enabled: false"></a-camera>
+    <a-entity id="target" mindar-image-target="targetIndex: 0">
+      <a-entity position="0 0 0.13" animation="property: position; to: 0 0.024 0.13; dur: 1600; dir: alternate; loop: true; easing: easeInOutSine">
+        <a-cone radius-bottom=".09" radius-top=".036" height=".21" color="#c7e9ef"></a-cone>
+        <a-sphere position="0 .135 0" radius=".041" color="#d5a880"></a-sphere>
+        <a-torus position="0 .199 0" rotation="65 0 0" radius=".047" radius-tubular=".006" color="#f6ce68"></a-torus>
+        <a-sphere position="-.082 .075 -.025" rotation="0 0 38" scale=".042 .13 .018" radius="1" color="#fff4da"></a-sphere>
+        <a-sphere position=".082 .075 -.025" rotation="0 0 -38" scale=".042 .13 .018" radius="1" color="#fff4da"></a-sphere>
+      </a-entity>
+    </a-entity>
+  </a-scene>
+</body>
+</html>
